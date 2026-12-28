@@ -69,11 +69,19 @@ class _EditStudentScreenState extends State<EditStudentScreen> {
   }
 
   void _saveStudent(BuildContext context) {
+    // Challenge 2: tryParse returns null instead of crashing on a bad age.
+    final age = int.tryParse(_ageController.text);
+    if (age == null) {
+      ScaffoldMessenger.of(context).showSnackBar(
+        const SnackBar(content: Text('Age must be a number')),
+      );
+      return;
+    }
     final student = Student(
       id: widget.student?.id ?? DateTime.now().millisecondsSinceEpoch,
       firstName: _firstNameController.text,
       lastName: _lastNameController.text,
-      age: int.parse(_ageController.text),
+      age: age,
       major: _majorController.text,
     );
     if (widget.student == null) {
