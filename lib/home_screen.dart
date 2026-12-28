@@ -19,17 +19,23 @@ class HomeScreen extends StatelessWidget {
             itemCount: provider.students.length,
             itemBuilder: (context, index) {
               final student = provider.students[index];
-              return ListTile(
-                title: Text('${student.firstName} ${student.lastName}'),
-                subtitle: Text('Age: ${student.age} - Major: ${student.major}'),
-                onTap: () {
-                  Navigator.push(
-                    context,
-                    MaterialPageRoute(
-                      builder: (context) => EditStudentScreen(student: student),
-                    ),
-                  );
-                },
+              // Challenge 1: swipe a student away to delete it.
+              return Dismissible(
+                key: ValueKey(student.id),
+                onDismissed: (_) => provider.deleteStudent(student.id!),
+                background: Container(color: Colors.red),
+                child: ListTile(
+                  title: Text('${student.firstName} ${student.lastName}'),
+                  subtitle: Text('Age: ${student.age} - Major: ${student.major}'),
+                  onTap: () {
+                    Navigator.push(
+                      context,
+                      MaterialPageRoute(
+                        builder: (context) => EditStudentScreen(student: student),
+                      ),
+                    );
+                  },
+                ),
               );
             },
           );
