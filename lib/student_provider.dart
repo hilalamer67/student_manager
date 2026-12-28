@@ -7,12 +7,38 @@ import 'student_model.dart';
 class StudentProvider with ChangeNotifier {
   final LocalStorage storage;
   List<Student> _students = [];
+  String _sortBy = 'name'; // 'name' or 'age'
 
   StudentProvider({required this.storage}) {
+    _loadSortFromStorage();
     _loadStudentsFromStorage();
   }
 
-  List<Student> get students => _students;
+  // Challenge 3: a sorted copy of the list, so the saved order never changes.
+  List<Student> get students {
+    final sorted = [..._students];
+    if (_sortBy == 'age') {
+      sorted.sort((a, b) => a.age.compareTo(b.age));
+    } else {
+      sorted.sort((a, b) => _fullName(a).compareTo(_fullName(b)));
+    }
+    return sorted;
+  }
+
+  String get sortBy => _sortBy;
+
+  String _fullName(Student student) =>
+      '${student.firstName} ${student.lastName}'.toLowerCase();
+
+  void _loadSortFromStorage() {
+    _sortBy = storage.getItem('sortBy') ?? 'name';
+  }
+
+  void setSortBy(String sortBy) {
+    _sortBy = sortBy;
+    storage.setItem('sortBy', sortBy);
+    notifyListeners();
+  }
 
   void _loadStudentsFromStorage() async {
     var data = storage.getItem('students');

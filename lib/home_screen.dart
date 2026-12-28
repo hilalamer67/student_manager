@@ -12,13 +12,31 @@ class HomeScreen extends StatelessWidget {
     return Scaffold(
       appBar: AppBar(
         title: Text('Student List'),
+        actions: [
+          // Challenge 3: choose the sort order.
+          Consumer<StudentProvider>(
+            builder: (context, provider, child) {
+              return PopupMenuButton<String>(
+                icon: Icon(Icons.sort),
+                tooltip: 'Sort students',
+                initialValue: provider.sortBy,
+                onSelected: provider.setSortBy,
+                itemBuilder: (context) => [
+                  PopupMenuItem(value: 'name', child: Text('Sort by name')),
+                  PopupMenuItem(value: 'age', child: Text('Sort by age')),
+                ],
+              );
+            },
+          ),
+        ],
       ),
       body: Consumer<StudentProvider>(
         builder: (context, provider, child) {
+          final students = provider.students;
           return ListView.builder(
-            itemCount: provider.students.length,
+            itemCount: students.length,
             itemBuilder: (context, index) {
-              final student = provider.students[index];
+              final student = students[index];
               // Challenge 1: swipe a student away to delete it.
               return Dismissible(
                 key: ValueKey(student.id),
