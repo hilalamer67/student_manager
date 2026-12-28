@@ -1,20 +1,26 @@
 import 'package:material_ui/material_ui.dart';
+import 'package:localstorage/localstorage.dart';
 import 'package:provider/provider.dart';
 
 import 'home_screen.dart';
 import 'student_provider.dart';
 
-void main() {
-  runApp(const MyApp());
+Future<void> main() async {
+  WidgetsFlutterBinding.ensureInitialized();
+  await initLocalStorage();
+  runApp(MyApp(localStorage: localStorage));
 }
 
 class MyApp extends StatelessWidget {
-  const MyApp({super.key});
+  final LocalStorage localStorage;
+
+  const MyApp({super.key, required this.localStorage});
 
   @override
   Widget build(BuildContext context) {
+    // Wrap the MaterialApp with the ChangeNotifierProvider
     return ChangeNotifierProvider<StudentProvider>(
-      create: (_) => StudentProvider(),
+      create: (_) => StudentProvider(storage: localStorage),
       child: MaterialApp(
         title: 'Student Management App',
         home: HomeScreen(),
